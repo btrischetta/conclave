@@ -1,5 +1,14 @@
 # Changelog
 
+## 4.0.0 · December 2026
+
+- Download a decision record from Synthesis or Research. See source coverage, late replies, review status, available model IDs, estimated cost and shared pages. Older chats may lack coverage details.
+- Choose from 14 providers. The presets now select 3, 4, 5, 6 and 7 providers. Compare example token costs on the Council page. Tencent Hy4 and NVIDIA are manual choices. [Compare the choices](MODEL_MAINTENANCE.md).
+- Check model availability for the council, Jev and Cerebras from Settings. Jev and live drafts start off. Saved selections have replacements for retired models.
+- Use DeepSeek as an optional shared search engine alongside Brave and Tavily. Repeated links appear once. DeepSeek's own model search is a separate setting.
+- Read answers aloud using the Windows voice. Paid cloud narration now uses GPT-Realtime-2.1 mini. Dictation uses GPT-Transcribe.
+- Fixed a race when two windows first saved history at the same time.
+
 ## 3.88.0 — first public release (October 2026)
 
 Conclave's first public release. Earlier versions were developed privately;

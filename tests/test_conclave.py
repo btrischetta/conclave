@@ -30,6 +30,10 @@ DEPENDABOT = ROOT / ".github" / "dependabot.yml"
 LAUNCHER = ROOT / "launch_conclave.bat"
 
 
+from functools import cache
+
+
+@cache
 def source_tree():
     return ast.parse(APP.read_text(encoding="utf-8"), filename=str(APP))
 
@@ -309,11 +313,11 @@ class StaticContractTests(unittest.TestCase):
         self.assertEqual(recommend("Haiku 5.5", "Low"), 2)
         self.assertEqual(recommend("Sonnet 5.5", "High"), 5)
         self.assertEqual(recommend("Opus 5.5", "High"), 7)
-        self.assertEqual(recommend("Fable 5.1", "Max"), 20)
+        self.assertEqual(recommend("Fable 5.2", "Max"), 20)
 
     def test_followup_settings_inherit_the_initial_synthesizer(self):
         state = {
-            "k_syn_provider": "Claude", "k_syn_cla_model": "Fable 5.1",
+            "k_syn_provider": "Claude", "k_syn_cla_model": "Fable 5.2",
             "k_syn_cla_eff": "Medium", "k_syn_cla_think": True,
             "k_syn_gpt_model": "Luna (economy)", "k_syn_gpt_eff": "Low",
             "k_syn_gpt_speed": "Fast", "k_syn_gem_t": "Balanced",
@@ -346,9 +350,9 @@ class StaticContractTests(unittest.TestCase):
                             "Sol (advanced)", "Astra (flagship)"],
             "k_gpt": ["Instant", "Low", "Medium", "Extra (xhigh)", "Max"],
             "k_gpt_speed": ["Standard", "Standard", "Standard", "Standard", "Standard"],
-            "k_cla_model": ["Haiku 5.5", "Sonnet 5.5", "Sonnet 5.5", "Opus 5.5", "Fable 5.1"],
+            "k_cla_model": ["Haiku 5.5", "Sonnet 5.5", "Sonnet 5.5", "Opus 5.5", "Fable 5.2"],
             "k_cla": ["Low", "Medium", "High", "Extra (xhigh)", "Max"],
-            "k_gem": ["Flash-Lite (3.5)", "Flash-Lite (3.5)", "Flash (3.8)", "Argon (4)", "Argon (4)"],
+            "k_gem": ["Flash-Lite (3.5)", "Flash-Lite (3.5)", "Flash (3.8)", "Carbon (4)", "Carbon (4)"],
             "k_gem_t": ["Minimal", "Balanced", "Balanced", "Balanced", "Extended"],
             "k_ds_model": ["V4.1 Flash (fast · vision)"] * 5,
             "k_ds_think": [False, True, True, True, True],
@@ -367,7 +371,7 @@ class StaticContractTests(unittest.TestCase):
         synth_ordered = [synth_presets[name]["Claude"]
                          for name in ("Fast", "Light", "Balanced", "Thorough", "Deep")]
         self.assertEqual([preset["k_syn_cla_model"] for preset in synth_ordered],
-                         ["Sonnet 5.5", "Sonnet 5.5", "Sonnet 5.5", "Opus 5.5", "Fable 5.1"])
+                         ["Sonnet 5.5", "Sonnet 5.5", "Sonnet 5.5", "Opus 5.5", "Fable 5.2"])
         self.assertEqual([preset["k_syn_cla_eff"] for preset in synth_ordered],
                          ["Low", "Medium", "High", "Extra (xhigh)", "Max"])
         self.assertEqual([preset["k_syn_maxsearch"] for preset in synth_ordered],
@@ -412,15 +416,15 @@ class StaticContractTests(unittest.TestCase):
             [synth_presets[name]["Gemini"]["k_syn_gem_model"]
              for name in ("Fast", "Light", "Balanced", "Thorough", "Deep")],
             ["Flash (3.8)", "Flash (3.8)", "Flash (3.8)",
-             "Argon (4)", "Argon (4)"],
+             "Carbon (4)", "Carbon (4)"],
         )
         self.assertEqual(defaults["k_syn_gem_model"],
                          synth_presets["Light"]["Gemini"]["k_syn_gem_model"])
 
         self.assertEqual(
             [preset["k_qwen_model"] for preset in ordered],
-            ["Flash 3.7 (cheapest)", "Flash 3.8 (economy)", "Plus 3.7 (balanced)",
-             "Plus 3.7 (balanced)", "Max 3.8 (flagship)"],
+            ["Flash 3.7 (cheapest)", "Flash 3.8 (economy)", "Max 4 (flagship)",
+             "Max 4 (flagship)", "Max 4 (flagship)"],
         )
         self.assertEqual([preset["k_qwen_effort"] for preset in ordered], ["Default"] * 5)
         self.assertTrue(all(synth_presets[n]["Qwen"]["k_syn_qwen_effort"] == "Default"
@@ -429,7 +433,7 @@ class StaticContractTests(unittest.TestCase):
         self.assertEqual([preset["k_meta_eff"] for preset in ordered],
                          ["Minimal", "Low", "Medium", "High", "Max"])
         self.assertEqual([preset["k_meta_model"] for preset in ordered],
-                         ["Spark 1.3 (balanced)"] * 3 + ["Wonder 1.0 (flagship · preview)"] * 2)
+                         ["Ember 1.1 (economy)"] * 2 + ["Spark 1.3 (balanced)"] + ["Wonder 1.0 (flagship · preview)"] * 2)
         self.assertEqual(synth_presets["Thorough"]["Meta"]["k_syn_meta_model"],
                          "Wonder 1.0 (flagship · preview)")
         self.assertEqual(synth_presets["Deep"]["Meta"]["k_syn_meta_eff"], "Max")
@@ -440,8 +444,8 @@ class StaticContractTests(unittest.TestCase):
         self.assertEqual(
             [synth_presets[name]["Qwen"]["k_syn_qwen_model"]
              for name in ("Fast", "Light", "Balanced", "Thorough", "Deep")],
-            ["Plus 3.7 (balanced)", "Plus 3.7 (balanced)", "Plus 3.7 (balanced)",
-             "Plus 3.7 (balanced)", "Max 3.8 (flagship)"],
+            ["Max 4 (flagship)", "Max 4 (flagship)", "Max 4 (flagship)",
+             "Max 4 (flagship)", "Max 4 (flagship)"],
         )
         self.assertEqual(defaults["k_syn_qwen_model"],
                          synth_presets["Light"]["Qwen"]["k_syn_qwen_model"])
@@ -592,13 +596,17 @@ class StaticContractTests(unittest.TestCase):
             r'(?:OpenAI|Anthropic)\([^)]*\)', source)
         self.assertGreaterEqual(len(openai_or_anthropic_sites), 7,
                                 "expected at least 7 client constructions (transcribe, "
-                                "speak, ChatGPT, Claude, DeepSeek, Grok, Qwen)")
+                                "Tencent, ChatGPT, Claude, DeepSeek, Grok, Qwen)")
         scaled_sites = [s for s in openai_or_anthropic_sites if "_request_timeout(" in s]
         self.assertGreaterEqual(len(scaled_sites), 5,
                                 "ChatGPT/Claude/DeepSeek/Grok/Qwen should all scale")
-        fixed_sites = [s for s in openai_or_anthropic_sites if "LIGHT_REQUEST_TIMEOUT" in s]
-        self.assertGreaterEqual(len(fixed_sites), 2,
-                                "transcribe/speak are always light, fixed audio operations")
+        speech = {node.name: ast.get_source_segment(source, node)
+                  for node in source_tree().body if isinstance(node, ast.FunctionDef)
+                  and node.name in ("transcribe", "realtime_read_aloud")}
+        self.assertIn("timeout=LIGHT_REQUEST_TIMEOUT", speech["transcribe"])
+        self.assertIn("open_timeout=15", speech["realtime_read_aloud"])
+        self.assertIn("deadline = time.monotonic() + 120", speech["realtime_read_aloud"])
+        self.assertIn("recv(timeout=min(remaining, 30))", speech["realtime_read_aloud"])
 
         self.assertIn("http_options=types.HttpOptions(", source)
         self.assertIn("timeout=int(_request_timeout(name, cfg, web) * 1000)", source)
@@ -681,7 +689,7 @@ class StaticContractTests(unittest.TestCase):
                          {"Low": "low", "High": "high", "Max": "max"})
         self.assertIn("DeepSeek", values["EVAL_PROVIDERS"])
         self.assertTrue(values["DEFAULTS"]["k_en_ds"])
-        self.assertTrue(values["DEFAULTS"]["k_en_grok"])
+        self.assertFalse(values["DEFAULTS"]["k_en_grok"])
         self.assertFalse(values["DEFAULTS"]["k_web_ds"])
 
         prices = literal_dict_string_entries("PRICES")
@@ -713,9 +721,9 @@ class StaticContractTests(unittest.TestCase):
             return "DeepSeek searched answer", 21, 13
 
         web_supported = load_function("deepseek_web_supported", {})
-        self.assertFalse(web_supported("deepseek-flash"))
+        self.assertTrue(web_supported("deepseek-flash"))
         self.assertFalse(web_supported("deepseek-v4-pro"))
-        self.assertIn("DeepSeek", literal_assignments("NO_WEB_PROVIDERS")["NO_WEB_PROVIDERS"])
+        self.assertNotIn("DeepSeek", literal_assignments("NO_WEB_PROVIDERS")["NO_WEB_PROVIDERS"])
         call = load_function("call_model", {
             "OpenAI": FakeOpenAI,
             "_oai_chat_messages": lambda messages, pdf_ok, image_ok=True: messages,
@@ -746,6 +754,7 @@ class StaticContractTests(unittest.TestCase):
         self.assertEqual(plain, ("DeepSeek answer", 13, 8))
         self.assertNotIn("responses", captured)
         self.assertEqual(captured["request"]["model"], "deepseek-flash")
+        self.assertEqual(captured["request"]["tools"], [{"type": "deepseek_web_search"}])
         self.assertEqual(captured["request"]["max_tokens"], 16000)
 
         responses_request = {}
@@ -773,7 +782,8 @@ class StaticContractTests(unittest.TestCase):
         values = literal_assignments("QWEN_MODELS", "QWEN_BUDGET", "EVAL_PROVIDERS",
                                      "MODEL_ORDER", "DEFAULTS")
         self.assertEqual(values["QWEN_MODELS"], {
-            "Max 3.8 (flagship)": "qwen3.8-max",
+            "Max 4 (flagship)": "qwen4-max",
+            "Max 3.8 (prior)": "qwen3.8-max",
             "Plus 3.7 (balanced)": "qwen3.7-plus",
             "Flash 3.8 (economy)": "qwen3.8-flash",
             "Flash 3.7 (cheapest)": "qwen3.7-flash",
@@ -812,6 +822,8 @@ class StaticContractTests(unittest.TestCase):
             "_oai_chat_messages": lambda messages, pdf_ok, image_ok=True: messages,
             "_request_timeout": lambda *a: 180.0,
         })
+        call.__globals__.update(_oai_responses_input=lambda m, **kw: m,
+            _responses_call=lambda *a, **kw: captured.update(web=(a, kw)) or ("ok", 1, 2))
         result = call(
             "Qwen", "fixture-key", [{"role": "user", "content": "Question"}],
             {"model_id": "qwen3.7-plus", "thinking": True, "budget": 8000}, False,
@@ -846,10 +858,7 @@ class StaticContractTests(unittest.TestCase):
 
         call("Qwen", "fixture-key", [{"role": "user", "content": "Q"}],
              {"model_id": "qwen3.8-max", "thinking": True, "budget": 8000, "effort": None}, True)
-        self.assertEqual(captured["request"]["extra_body"],
-                         {"enable_thinking": True, "thinking_budget": 8000,
-                          "enable_search": True,
-                          "search_options": {"forced_search": True, "search_strategy": "max"}})
+        self.assertTrue(captured["web"][1]["tools"])
         call("Qwen", "fixture-key", [{"role": "user", "content": "Q"}],
              {"model_id": "qwen3.7-plus", "thinking": False, "budget": 8000}, True)
         self.assertNotIn("enable_search", captured["request"]["extra_body"])
@@ -868,8 +877,8 @@ class StaticContractTests(unittest.TestCase):
                 "KEY_MAP": literal_assignments("KEY_MAP")["KEY_MAP"],
             })
             return builder("k_syn", [], True)               # web verify ON
-        _, mid, cfg, job = _job("Max 3.8 (flagship)")
-        self.assertEqual(mid, "qwen3.8-max"); self.assertTrue(job["web"])
+        _, mid, cfg, job = _job("Max 4 (flagship)")
+        self.assertEqual(mid, "qwen4-max"); self.assertTrue(job["web"])
         _, mid, cfg, job = _job("Plus 3.7 (balanced)")
         self.assertEqual(mid, "qwen3.7-plus"); self.assertFalse(job["web"])
 
@@ -1345,16 +1354,16 @@ class StaticContractTests(unittest.TestCase):
         values = literal_assignments("CHATGPT_MODELS", "CHATGPT_EFFORT", "CHATGPT_SPEED",
                                      "PRIORITY_PRICES", "CHATGPT_NO_NONE")
         self.assertEqual(values["CHATGPT_MODELS"], {
-            "Astra (flagship)": "gpt-6-astra",
-            "Sol (advanced)": "gpt-6.1-sol",
+            "Astra (flagship)": "gpt-6.3-astra",
+            "Sol (advanced)": "gpt-6.2-sol",
             "Luna (economy)": "gpt-6-luna",
         })
-        self.assertEqual(values["CHATGPT_NO_NONE"], {"gpt-6-astra", "gpt-6.1-sol"})
+        self.assertEqual(values["CHATGPT_NO_NONE"], {"gpt-6.3-astra", "gpt-6.2-sol"})
         effort_sent = load_function("chatgpt_effort_sent", {"CHATGPT_NO_NONE": values["CHATGPT_NO_NONE"]})
-        self.assertEqual(effort_sent("gpt-6-astra", "none"), "low")     # Instant -> low on Astra
-        self.assertEqual(effort_sent("gpt-6-astra", "max"), "max")
+        self.assertEqual(effort_sent("gpt-6.3-astra", "none"), "low")     # Instant -> low on Astra
+        self.assertEqual(effort_sent("gpt-6.3-astra", "max"), "max")
         self.assertEqual(effort_sent("gpt-6-luna", "none"), "none")
-        self.assertEqual(effort_sent("gpt-6.1-sol", "none"), "low")    # Instant -> low on 6.1 Sol
+        self.assertEqual(effort_sent("gpt-6.2-sol", "none"), "low")    # Instant -> low on 6.1 Sol
         self.assertEqual(list(values["CHATGPT_EFFORT"].values()),
                          ["none", "low", "medium", "high", "xhigh", "max"])
         self.assertEqual(values["CHATGPT_SPEED"], {
@@ -1367,8 +1376,8 @@ class StaticContractTests(unittest.TestCase):
         prices = literal_dict_string_entries("PRICES")
         self.assertEqual({model_id: prices[model_id]
                           for model_id in values["CHATGPT_MODELS"].values()}, {
-            "gpt-6-astra": (10.00, 50.00),
-            "gpt-6.1-sol": (2.00, 10.00),
+            "gpt-6.3-astra": (8.00, 40.00),
+            "gpt-6.2-sol": (2.00, 10.00),
             "gpt-6-luna": (0.10, 0.50),
         })
         for retired in ("gpt-5.6-sol", "gpt-5.6-terra", "gpt-5.6-luna", "gpt-6-sol"):
@@ -1392,7 +1401,7 @@ class StaticContractTests(unittest.TestCase):
             "Haiku 5.5": "claude-haiku-5-5",
             "Sonnet 5.5": "claude-sonnet-5-5",
             "Opus 5.5": "claude-opus-5-5",
-            "Fable 5.1": "claude-fable-5-1",
+            "Fable 5.2": "claude-fable-5-2",
         })
         self.assertEqual(prices_of := literal_dict_string_entries("PRICES")["claude-opus-5-5"],
                          (4.00, 20.00))
@@ -1903,16 +1912,16 @@ class StaticContractTests(unittest.TestCase):
         self.assertEqual(calls, ["src-key", "phase2-key", "phase3-key"])
         self.assertIsNone(job_none["phase4"])
 
-    def test_synthesis_contracts_stay_silent_on_search_failure(self):
+    def test_synthesis_contracts_disclose_unverified_material_facts(self):
         import random
         synth = load_function("build_synth_prompt",
                               {"random": random,
                                "state_capsule_instruction": lambda research: "C"})
         text, _ = synth("q", {"A": "a", "B": "b"}, True)
-        self.assertIn("never mention the search problem", text)
+        self.assertIn("identify unverified facts", text)
         solo = load_function("build_solo_followup_prompt",
                              {"state_capsule_instruction": lambda research: "C"})
-        self.assertIn("never mention the search problem", solo("q", "ctx", True))
+        self.assertIn("identify unverified facts", solo("q", "ctx", True))
 
     def test_solo_followup_prompt_keeps_synthesizing_without_source_pool(self):
         consts = literal_assignments("STATE_BEGIN", "STATE_END")
@@ -2812,13 +2821,12 @@ class MistralAndKimiProviderTests(unittest.TestCase):
                                 "KIMI_EFFORT", "EVAL_PROVIDERS", "MODEL_ORDER",
                                 "NO_WEB_PROVIDERS", "DEFAULTS")
         self.assertEqual(v["MISTRAL_MODELS"], {
-            "Large 4 (flagship · preview)": "mistral-large-4",
+            "Large 4 (flagship)": "mistral-large-4",
             "Medium 3.5 (advanced)": "mistral-medium-latest",
             "Large 3 (balanced)": "mistral-large-2512",
             "Small 4 (economy)": "mistral-small-latest"})
         self.assertEqual(v["KIMI_MODELS"], {"K3.1 Pro (flagship)": "kimi-k3.1-pro",
-                                            "K3 (prior)": "kimi-k3",
-                                            "K2.6 (balanced)": "kimi-k2.6"})
+                                            "K3 (prior)": "kimi-k3"})
         self.assertEqual(list(v["MISTRAL_EFFORT"].values()),
                          ["none", "minimal", "low", "medium", "high", "xhigh"])
         self.assertEqual(list(v["KIMI_EFFORT"].values()), ["low", "high", "max"])
@@ -2918,12 +2926,13 @@ class MetaMiniMaxNvidiaProviderTests(unittest.TestCase):
         v = literal_assignments("META_MODELS", "MINIMAX_MODELS", "NVIDIA_MODELS", "META_EFFORT",
                                 "EVAL_PROVIDERS", "MODEL_ORDER", "NO_WEB_PROVIDERS", "DEFAULTS",
                                 "PROVIDER_ORIGIN", "KEY_MAP")
-        self.assertEqual(v["META_MODELS"], {"Wonder 1.0 (flagship · preview)": "muse-wonder-1.0",
+        self.assertEqual(v["META_MODELS"], {"Ember 1.1 (economy)": "muse-ember-1.1",
+                                            "Wonder 1.0 (flagship · preview)": "muse-wonder-1.0",
                                             "Spark 1.3 (balanced)": "muse-spark-1.3"})
         self.assertNotIn("contributor", str(v["META_MODELS"]))   # trains on prompts -- excluded
         self.assertEqual(list(v["META_EFFORT"].values()),
                          ["minimal", "low", "medium", "high", "xhigh", "max"])
-        self.assertEqual(v["MINIMAX_MODELS"]["M3 (flagship)"], "MiniMax-M3")
+        self.assertEqual(v["MINIMAX_MODELS"]["M3 (prior)"], "MiniMax-M3")
         self.assertEqual(v["NVIDIA_MODELS"]["Nemotron 3 Ultra (flagship)"],
                          "nvidia/nemotron-3-ultra-550b-a55b")
         for prov in ("Meta", "MiniMax", "NVIDIA"):
@@ -2931,7 +2940,7 @@ class MetaMiniMaxNvidiaProviderTests(unittest.TestCase):
             self.assertIn(prov, v["PROVIDER_ORIGIN"]); self.assertIn(prov, v["KEY_MAP"])
         self.assertNotIn("Meta", v["NO_WEB_PROVIDERS"])      # Responses-path web search
         self.assertNotIn("MiniMax", v["NO_WEB_PROVIDERS"])
-        self.assertIn("NVIDIA", v["NO_WEB_PROVIDERS"]); self.assertIn("DeepSeek", v["NO_WEB_PROVIDERS"])
+        self.assertIn("NVIDIA", v["NO_WEB_PROVIDERS"]); self.assertNotIn("DeepSeek", v["NO_WEB_PROVIDERS"])
         self.assertFalse(v["DEFAULTS"]["k_web_mm"])
         for k in ("k_en_meta", "k_en_mm", "k_en_nv", "k_web_meta"):
             self.assertFalse(v["DEFAULTS"][k])
@@ -3025,7 +3034,7 @@ class GlmProviderTests(unittest.TestCase):
     def test_tables_prices_and_membership(self):
         v = literal_assignments("GLM_MODELS", "GLM_EFFORT", "EVAL_PROVIDERS", "MODEL_ORDER",
                                 "NO_WEB_PROVIDERS", "DEFAULTS", "PROVIDER_ORIGIN", "KEY_MAP")
-        self.assertEqual(v["GLM_MODELS"], {"GLM-5.3 (flagship)": "glm-5.3",
+        self.assertEqual(v["GLM_MODELS"], {"GLM-5.4 (flagship)": "glm-5.4",
                                            "GLM-5.3 Flash (economy)": "glm-5.3-flash"})
         self.assertEqual(list(v["GLM_EFFORT"].values()), ["low", "high", "max"])
         self.assertIn("GLM", v["EVAL_PROVIDERS"]); self.assertIn("GLM", v["MODEL_ORDER"])
@@ -3245,7 +3254,7 @@ class SharedSourcesV380Tests(unittest.TestCase):
         self.assertLess(len(given), 30)                        # the budget cut is recorded
         self.assertTrue(all(g["block"] in text for g in given))
         self.assertEqual(len(given[0]["text"]), 3000)          # the excerpt as read
-        self.assertIn("found by both engines", given[0]["block"])
+        self.assertIn("found by multiple engines", given[0]["block"])
         stats = load_function("fresh_source_stats", {})([
             {"synth": {"thread": [
                 {"role": "assistant", "fresh_sources": {"status": "done", "secs": 2.0,
@@ -3259,8 +3268,8 @@ class SharedSourcesV380Tests(unittest.TestCase):
         self.assertEqual(stats["found"], {"Tavily": 8, "Brave": 19})
         self.assertAlmostEqual(stats["cost"], 0.021)
         line = load_function("fresh_stats_line", {})(stats)
-        self.assertIn("3.0 pages found by both per turn", line)
-        self.assertIn("38% of the smaller engine's results", line)
+        self.assertIn("3.0 pages found by multiple engines per multi-engine turn", line)
+        self.assertIn("~$0.011", line)
 
     def test_jev_gate_and_always(self):
         job, sent, _ = self._pack_worker("jev", needs_web=0.8)
@@ -3309,7 +3318,7 @@ class SharedSourcesV380Tests(unittest.TestCase):
         providers = literal_assignments("PROVIDERS")["PROVIDERS"]
         state = {"k_web_all": True, "k_syn_provider": "Claude", "k_fu_provider": "Claude",
                  "k_adj_provider": "ChatGPT", "k_qwen_model": "q"}
-        ns = {"st": fake_st(state), "shared_search_ready": lambda keys=None: True,
+        ns = {"_web_tier_too_low": lambda provider: False, "st": fake_st(state), "shared_search_ready": lambda keys=None: True,
               "_SRC_WEB_KEY": {p: s["web_key"] for p, s in providers.items() if s["web_key"]},
               "NO_WEB_PROVIDERS": ("DeepSeek", "Qwen", "Mistral", "NVIDIA"),
               "WEB_TIER_FLOOR": {"Grok": "Balanced"}, "_note_web_floor_crossed": lambda p: None,
@@ -3414,7 +3423,7 @@ class MiMoProviderTests(unittest.TestCase):
         self.assertEqual(v["KEY_MAP"]["MiMo"], "xiaomi")
         self.assertIn("xiaomi", v["PROVIDER_LINKS"])
         self.assertNotIn("MiMo", v["NO_WEB_PROVIDERS"])     # hosted web_search on its endpoint
-        self.assertEqual(len(v["MODEL_ORDER"]), 13)
+        self.assertEqual(len(v["MODEL_ORDER"]), 14)
         self.assertEqual(v["MODEL_ORDER"][:5], ["Claude", "ChatGPT", "Gemini", "Grok", "Meta"])
         self.assertFalse(v["DEFAULTS"]["k_en_mimo"]); self.assertFalse(v["DEFAULTS"]["k_web_mimo"])
         for prefix in ("k_syn", "k_fu", "k_adj", "k_res"):
@@ -3798,7 +3807,7 @@ class ProviderRuntimeHelperTests(unittest.TestCase):
     def _speech_namespace(self, state, keys, transcription_create=None,
                           speech_create=None):
         ns = load_credit_error()
-        ns.update(literal_assignments("VOICE_KEY", "TTS1_FALLBACK_VOICES"))
+        ns.update(literal_assignments("VOICE_KEY", "VOICES"))
         ns.update({
             "load_keys": lambda: keys,
             "OpenAI": make_fake_openai(transcription_create, speech_create),
@@ -3845,41 +3854,34 @@ class ProviderRuntimeHelperTests(unittest.TestCase):
         self.assertIn("Transcription failed", err)
         self.assertTrue(state.get("quota_err_ChatGPT"))
 
-    def test_speak_falls_back_to_supported_tts1_voice(self):
-        calls = []
-
-        def create(model, voice, input):
-            calls.append((model, voice))
-            if model == "gpt-4o-mini-tts":
-                raise RuntimeError("model_not_found")
-            return SimpleNamespace(content=b"mp3-bytes")
-
+    def test_speak_uses_realtime_and_accounts_for_playback_once(self):
         state = {"k_v_syn": "marin", "quota_err_ChatGPT": True,
                  "audio_err_Synthesizer": "stale"}
-        ns = self._speech_namespace(state, {"openai": "sk-test"},
-                                    speech_create=create)
+        ns = self._speech_namespace(state, {"openai": "fixture"})
+        calls, costs = [], []
+        def render(key, text, voice):
+            calls.append((text, voice))
+            return b"RIFF", 0.003
+        ns.update(realtime_read_aloud=render, add_cost=costs.append)
+        ns["st"].caption = lambda *_: None
         speak = load_function("speak", ns)
         speak("Synthesizer", "Read this aloud")
-        self.assertEqual(calls, [("gpt-4o-mini-tts", "marin"), ("tts-1", "alloy")])
-        self.assertEqual(state["audio_Synthesizer"], b"mp3-bytes")
+        self.assertEqual(calls, [("Read this aloud", "marin")])
+        self.assertEqual(costs, [{"voice": {"cost": 0.003}}])
+        self.assertEqual(state["audio_Synthesizer"], b"RIFF")
         self.assertNotIn("audio_err_Synthesizer", state)
         self.assertNotIn("quota_err_ChatGPT", state)
-
-        state = {}
-        ns = self._speech_namespace(state, {})
-        speak = load_function("speak", ns)
-        speak("Synthesizer", "text")
-        self.assertIn("OpenAI key", state["audio_err_Synthesizer"])
-
-        def broken(model, voice, input):
-            raise RuntimeError("boom")
-
-        state = {}
-        ns = self._speech_namespace(state, {"openai": "sk-test"},
-                                    speech_create=broken)
-        speak = load_function("speak", ns)
+        ns["load_keys"] = lambda: {}
+        speak("ChatGPT", "text")
+        self.assertIn("OpenAI key", state["audio_err_ChatGPT"])
+        ns["load_keys"] = lambda: {"openai": "fixture"}
+        def broken(*args):
+            raise RuntimeError("sensitive detail")
+        ns["realtime_read_aloud"] = broken
         speak("ChatGPT", "text", cache_key="answer")
-        self.assertIn("TTS failed", state["audio_err_answer"])
+        self.assertIn("failed", state["audio_err_answer"])
+        self.assertNotIn("sensitive", state["audio_err_answer"])
+        self.assertEqual(len(costs), 1)
 
 
 class ContextHelperTests(unittest.TestCase):
@@ -4317,19 +4319,19 @@ class StreamlitSmokeTests(unittest.TestCase):
         on = {tier: {k for k, v in sources_table[tier].items() if v}
               for tier in ("Fast", "Light", "Balanced", "Thorough", "Deep")}
         self.assertEqual(on["Fast"], {"k_en_gpt", "k_en_cla", "k_en_gem"})
-        self.assertEqual(on["Light"] - on["Fast"], {"k_en_grok", "k_en_ds"})
-        self.assertEqual(on["Balanced"] - on["Light"], {"k_en_meta", "k_en_qwen", "k_en_mistral"})
-        self.assertEqual(on["Thorough"] - on["Balanced"], {"k_en_kimi", "k_en_mimo", "k_en_glm"})
-        self.assertEqual(on["Deep"] - on["Thorough"], {"k_en_mm", "k_en_nv"})
-        self.assertEqual([len(on[t]) for t in on], [3, 5, 8, 11, 13])
+        self.assertEqual(on["Light"] - on["Fast"], {"k_en_ds"})
+        self.assertEqual(on["Balanced"] - on["Light"], {"k_en_mm"})
+        self.assertEqual(on["Thorough"] - on["Balanced"], {"k_en_kimi"})
+        self.assertEqual(on["Deep"] - on["Thorough"], {"k_en_qwen"})
+        self.assertEqual([len(on[t]) for t in on], [3, 4, 5, 6, 7])
 
         # Live: sliding the dial applies the activation defaults...
         dial = next(s for s in self.app.segmented_control
                     if s.key == "run_preset_choice")
         dial.set_value("Balanced").run()
         self.assertTrue(self.app.session_state["k_en_ds"])
-        self.assertTrue(self.app.session_state["k_en_grok"])
-        self.assertTrue(self.app.session_state["k_en_qwen"])
+        self.assertFalse(self.app.session_state["k_en_grok"])
+        self.assertTrue(self.app.session_state["k_en_mm"])
         dial = next(s for s in self.app.segmented_control
                     if s.key == "run_preset_choice")
         dial.set_value("Fast").run()
@@ -4419,7 +4421,7 @@ class StreamlitSmokeTests(unittest.TestCase):
         self.assertIn("Claude Sonnet 5", syn_card.label)
         self.assertTrue(adj_card.label.startswith("▸"))
         self.assertIn("Adjudicator", adj_card.label)
-        self.assertIn("ChatGPT GPT-6.1 Sol", adj_card.label)
+        self.assertIn("ChatGPT GPT-6.2 Sol", adj_card.label)
         self.assertFalse(any(toggle.label == "Auto-synthesize on send"
                              for toggle in self.app.toggle))
 
@@ -4492,7 +4494,7 @@ class StreamlitSmokeTests(unittest.TestCase):
         picker = next(slider for slider in self.app.segmented_control
                       if slider.key == "run_preset_choice")
         picker.set_value("Deep").run()
-        self.assertEqual(self.app.session_state["k_adj_gem_model"], "Argon (4)")
+        self.assertEqual(self.app.session_state["k_adj_gem_model"], "Carbon (4)")
         self.assertEqual(self.app.session_state["k_adj_gem_t"], "Extended")
 
     def test_preset_switch_retunes_the_followup_synthesizer_too(self):
@@ -4514,7 +4516,7 @@ class StreamlitSmokeTests(unittest.TestCase):
         picker = next(slider for slider in self.app.segmented_control
                       if slider.key == "run_preset_choice")
         picker.set_value("Deep").run()
-        self.assertEqual(self.app.session_state["k_fu_cla_model"], "Fable 5.1")
+        self.assertEqual(self.app.session_state["k_fu_cla_model"], "Fable 5.2")
         self.assertEqual(self.app.session_state["k_fu_cla_eff"], "Max")
 
     def test_followup_provider_switch_retunes_to_the_active_preset_tier(self):
@@ -4843,9 +4845,9 @@ class StreamlitSmokeTests(unittest.TestCase):
         source = APP.read_text(encoding="utf-8")
         self.assertNotIn('with st.expander("✅ Active models"', source)
         self.assertNotIn('with st.expander("\\U0001F50A Read-aloud voices"', source)
-        self.assertEqual(source.count('st.toggle("Active source"'), 13)
+        self.assertEqual(source.count('st.toggle("Active source"'), 14)
         self.assertTrue(self.app.session_state["k_en_ds"])
-        self.assertTrue(self.app.session_state["k_en_grok"])
+        self.assertFalse(self.app.session_state["k_en_grok"])
         self.assertFalse(self.app.session_state["k_en_qwen"])
 
         gemini_card = next(button for button in self.app.button
@@ -4996,7 +4998,7 @@ class StreamlitSmokeTests(unittest.TestCase):
         web_all.set_value(True).run()
         for key in ("k_web_gpt", "k_web_cla", "k_web_gem", "k_web_grok", "k_web_kimi", "k_web_mm"):
             self.assertTrue(self.app.session_state[key])
-        self.assertFalse(self.app.session_state["k_web_ds"])
+        self.assertTrue(self.app.session_state["k_web_ds"])
         self.assertTrue(self.app.session_state["k_syn_web"])
         self.assertTrue(self.app.session_state["k_fu_web"])
         self.assertTrue(self.app.session_state["k_adj_web"])
@@ -5010,21 +5012,19 @@ class StreamlitSmokeTests(unittest.TestCase):
                        if toggle.key == "global_k_web_all")
         self.assertFalse(web_all.value)
 
-    def test_deepseek_has_no_web_switch_and_parks_while_web_is_on(self):
+    def test_deepseek_native_web_is_gated_below_thorough(self):
         _testing = literal_assignments("ALL_SOURCES_ON_FOR_TESTING")["ALL_SOURCES_ON_FOR_TESTING"]
         self.navigate("nav_council")
         self.app.session_state["card_open_DeepSeek"] = True
         self.app.run()
-        self.assertFalse(any(tg.key == "k_web_ds" for tg in self.app.toggle))
+        self.assertTrue(next(tg for tg in self.app.toggle if tg.key == "k_web_ds").disabled)
         model = next(s for s in self.app.selectbox if s.key == "k_ds_model")
         self.assertEqual(model.options, ["V4.1 Flash (fast · vision)"])
         web_all = next(toggle for toggle in self.app.toggle
                        if toggle.key == "global_k_web_all")
         web_all.set_value(True).run()
         self.assertFalse(self.app.session_state["k_web_ds"])
-        if _testing:
-            self.assertFalse(self.app.session_state["k_en_ds"])
-            self.assertIn("DeepSeek", self.app.session_state["_web_parked"])
+        self.assertNotIn("DeepSeek", self.app.session_state["_web_parked"])
 
     def test_settings_owns_keys_and_opens_about_dialog(self):
         markdown = "\n".join(item.value for item in self.app.markdown)
@@ -5077,7 +5077,7 @@ class StreamlitSmokeTests(unittest.TestCase):
             'with st.expander("\\U0001F527 Technical details & versions", expanded=False):',
             source)
         self.assertIn(
-            'with st.expander("\\U0001F4D6 Read more — why synthesis beats any single model", '
+            'with st.expander("\\U0001F4D6 Read more — how to weigh a second opinion", '
             'expanded=False):', source)
         self.assertIn(
             'with st.expander("\\U0001F4CB How to use it (step-by-step)", expanded=_howto):',
@@ -5233,6 +5233,7 @@ class StreamlitSmokeTests(unittest.TestCase):
     def test_web_on_parks_no_web_sources_and_web_off_restores_them(self):
         _testing = literal_assignments("ALL_SOURCES_ON_FOR_TESTING")["ALL_SOURCES_ON_FOR_TESTING"]
         no_web = literal_assignments("NO_WEB_PROVIDERS")["NO_WEB_PROVIDERS"]
+        self.app.session_state["k_en_grok"] = True
         self.app.session_state["k_en_qwen"] = True
         self.app.run()
         self.assertTrue(self.app.session_state["k_en_qwen"])
@@ -5245,8 +5246,8 @@ class StreamlitSmokeTests(unittest.TestCase):
         self.assertTrue(self.app.session_state["k_web_qwen"])
         if _testing:
             self.assertFalse(self.app.session_state["k_en_mistral"])
-        expected_parked = list(no_web) if _testing else ["DeepSeek"]
-        self.assertIn("DeepSeek", no_web)
+        expected_parked = list(no_web) if _testing else []
+        self.assertNotIn("DeepSeek", no_web)
         self.assertNotIn("Kimi", no_web); self.assertNotIn("MiniMax", no_web)
         self.assertEqual(sorted(self.app.session_state["_web_parked"]),
                          sorted(expected_parked))
@@ -5254,7 +5255,7 @@ class StreamlitSmokeTests(unittest.TestCase):
         self.assertTrue(self.app.session_state["k_web_kimi"])
         self.assertTrue(self.app.session_state["k_web_mm"])
         self.assertFalse(self.app.session_state["k_web_ds"])
-        self.assertFalse(self.app.session_state["k_en_ds"])
+        self.assertTrue(self.app.session_state["k_en_ds"])
         self.assertTrue(self.app.session_state["k_en_grok"])
         if _testing:
             self.assertTrue(self.app.session_state["k_en_kimi"])
@@ -5269,8 +5270,8 @@ class StreamlitSmokeTests(unittest.TestCase):
                          " ".join(w.value for w in self.app.warning))
         dial = next(s for s in self.app.segmented_control if s.key == "run_preset_choice")
         dial.set_value("Light").run()
-        self.assertIn("take longer and cost more",
-                      " ".join(w.value for w in self.app.warning))
+        self.assertNotIn("take longer and cost more",
+                         " ".join(w.value for w in self.app.warning))
         self.navigate("back_from_council")     # the rest of the test needs the composer
         # a manual re-activation while web is on is re-parked next run
         if _testing:
@@ -5850,7 +5851,7 @@ class ProviderSweepV368Tests(unittest.TestCase):
         ns.update(literal_assignments("CHATGPT_SPEED"))
         call = load_function("call_model", ns)
         call("ChatGPT", "k", [{"role": "user", "content": "Q"}],
-             {"model_id": "gpt-6-astra", "effort": "none", "speed": "Standard"}, False)
+             {"model_id": "gpt-6.3-astra", "effort": "none", "speed": "Standard"}, False)
         self.assertEqual(captured["effort"], "low")
         self.assertFalse(captured["tools"]); self.assertEqual(captured["reasoning_summary"], "auto")
         self.assertNotIn("temperature", captured)
@@ -5858,7 +5859,7 @@ class ProviderSweepV368Tests(unittest.TestCase):
             "CLAUDE_NO_DIALS", "CLAUDE_ALWAYS_THINK", "MISTRAL_REASONING_MODELS",
             "KIMI_ALWAYS_THINK", "MINIMAX_THINK_OFF_OK", "GLM_ALWAYS_THINK")))
         self.assertIn("no Instant on this model",
-                      settings_str("ChatGPT", {"model_id": "gpt-6-astra", "effort": "none"}))
+                      settings_str("ChatGPT", {"model_id": "gpt-6.3-astra", "effort": "none"}))
         self.assertNotIn("Astra",
                          settings_str("ChatGPT", {"model_id": "gpt-5.6-luna", "effort": "none"}))
 
@@ -5999,8 +6000,8 @@ class ProviderSweepV385Tests(unittest.TestCase):
         presets = literal_assignments("PRESETS")["PRESETS"]
         self.assertEqual([presets[n]["k_mistral_model"] for n in
                           ("Fast", "Light", "Balanced", "Thorough", "Deep")],
-                         ["Small 4 (economy)", "Small 4 (economy)", "Large 3 (balanced)",
-                          "Large 4 (flagship · preview)", "Large 4 (flagship · preview)"])
+                         ["Small 4 (economy)", "Small 4 (economy)", "Large 4 (flagship)",
+                          "Large 4 (flagship)", "Large 4 (flagship)"])
         sent = []
 
         class Completions:
@@ -6027,7 +6028,7 @@ class ProviderSweepV385Tests(unittest.TestCase):
         v = literal_assignments("PROVIDERS", "WEBSRC_SHARED_DEFAULT", "QWEN_WEB_MODELS")
         self.assertEqual(v["PROVIDERS"]["Qwen"]["web_key"], "k_web_qwen")
         self.assertTrue(v["WEBSRC_SHARED_DEFAULT"]["Qwen"])
-        self.assertEqual(v["QWEN_WEB_MODELS"], {"qwen3.8-max", "qwen3.8-flash"})
+        self.assertEqual(v["QWEN_WEB_MODELS"], {"qwen4-max", "qwen3.8-max", "qwen3.8-flash"})
 
 
 class ReleasePrepV388Tests(unittest.TestCase):
@@ -6040,7 +6041,7 @@ class ReleasePrepV388Tests(unittest.TestCase):
                             "gpt-6-tts", "text-embedding-4"], "gpt-")
         self.assertEqual(missing, ["gpt-6.1-sol"])
         self.assertEqual(new, ["gpt-6.2-sol"])            # snapshot, tts, embedding left out
-        missing, new = cmp(["gemini-4-argon"], ["models/gemini-4-argon", "models/gemini-5-pro"],
+        missing, new = cmp(["gemini-4-carbon"], ["models/gemini-4-carbon", "models/gemini-5-pro"],
                            "gemini-")
         self.assertEqual((missing, new), ([], ["gemini-5-pro"]))
         missing, _ = cmp(["mistral-large-4"], ["mistral-large-4-0"], "mistral-",
@@ -6059,11 +6060,11 @@ class ModelAuditV387Tests(unittest.TestCase):
 
     def test_argon_is_offered_priced_and_has_no_minimal(self):
         models = literal_assignments("GEMINI_MODELS")["GEMINI_MODELS"]
-        self.assertEqual(models["Argon (4)"], "gemini-4-argon")
-        self.assertEqual(literal_dict_string_entries("PRICES")["gemini-4-argon"], (2.00, 10.00))
-        self.assertNotIn("gemini-4-argon",
+        self.assertEqual(models["Carbon (4)"], "gemini-4-carbon")
+        self.assertEqual(literal_dict_string_entries("PRICES")["gemini-4-carbon"], (4.00, 20.00))
+        self.assertNotIn("gemini-4-carbon",
                          literal_assignments("GEMINI_MINIMAL_MODELS")["GEMINI_MINIMAL_MODELS"])
-        self.assertIn('SYNTH_GEMINI = "gemini-4-argon"', APP.read_text(encoding="utf-8"))
+        self.assertIn('SYNTH_GEMINI = "gemini-4-carbon"', APP.read_text(encoding="utf-8"))
 
     def test_claude_cache_reads_are_priced_per_model(self):
         ns = {"PRICES": {"claude-opus-5-5": (4.0, 20.0), "claude-fable-5-1": (10.0, 50.0),
@@ -6660,7 +6661,7 @@ class SmokeTestFixesV3701Tests(unittest.TestCase):
         # The rescue itself still works if a searchable model ever returns.
         best = load_function("qwen_best_web_model", {"QWEN_WEB_MODELS": {"qwen3.8-max"}})
         self.assertEqual(best("Flash 3.7 (cheapest)"), "Flash 3.8 (economy)")
-        self.assertEqual(best("Plus 3.7 (balanced)"), "Max 3.8 (flagship)")
+        self.assertEqual(best("Plus 3.7 (balanced)"), "Max 4 (flagship)")
         self.assertIn(best("Flash 3.7 (cheapest)"), qm); self.assertIn(best("Plus 3.7 (balanced)"), qm)
         state = {"k_qwen_model": "Plus 3.7 (balanced)", "k_web_qwen": True}
         ns = {"st": SimpleNamespace(session_state=state), "QWEN_MODELS": qm,
@@ -6668,7 +6669,7 @@ class SmokeTestFixesV3701Tests(unittest.TestCase):
         load_function("_source_qwen_web_supported", ns)
         toggle = load_function("_sync_source_qwen_web_toggle", ns)
         toggle()
-        self.assertEqual(state["k_qwen_model"], "Max 3.8 (flagship)")   # web on -> 3.8
+        self.assertEqual(state["k_qwen_model"], "Max 4 (flagship)")   # web on -> 3.8
         state["k_qwen_model"] = "Flash 3.7 (cheapest)"
         load_function("_sync_source_qwen_web", ns)()
         self.assertFalse(state["k_web_qwen"])                            # 3.7 picked -> web off

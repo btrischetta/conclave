@@ -3,3 +3,4 @@ openai==3.6.0
 anthropic==1.2.0
 google-genai==2.20.0
 pywin32==312
+websockets==16.1.1

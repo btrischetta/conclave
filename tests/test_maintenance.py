@@ -33,7 +33,7 @@ class MaintenanceTests(unittest.TestCase):
         state["k_glm_model"] = "GLM-5 Turbo (balanced)"
         state["k_syn_gpt_model"] = "Sol (flagship)"
         migrate(state, defaults, specs, ns["_RETIRED_MODEL_LABELS"])
-        self.assertEqual(state["k_cla_model"], "Fable 5.1")
+        self.assertEqual(state["k_cla_model"], "Fable 5.2")
         self.assertEqual(state["k_meta_model"], "Spark 1.3 (balanced)")
         self.assertEqual(state["k_gem"], "Flash (3.8)")
         self.assertEqual(state["k_glm_model"], "GLM-5.3 Flash (economy)")

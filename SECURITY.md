@@ -1,38 +1,25 @@
-# Security
+# Privacy and security
 
-## Reporting a vulnerability
+Conclave is designed for a single Windows user. The launcher binds Streamlit to the loopback address. There is no sign-in screen. Keep the app off shared networks and leave Streamlit's request protections enabled.
 
-Please report security problems privately through GitHub: open the
-repository's **Security** tab and choose **Report a vulnerability**. Do not
-open a public issue for anything that could expose users' keys or chats.
+## What stays on disk
 
-Include what you found, how to reproduce it, and what an attacker could do with
-it. You'll get a reply as soon as practical; this is a personal project,
-maintained occasionally.
+Windows DPAPI protects saved API keys under your Windows account. Conclave refuses to save new keys if encryption is unavailable. Someone running software as you may be able to use the saved keys.
 
-## Supported versions
+Recent and archived chats are readable files. The newest 50 chats are in the recent file. Older conversations move to the archive. History omits attachment bytes but can contain filenames, extracted information, generated answers, search excerpts and personal details. Exports and backups can contain the same material. Keep them outside shared or synced folders. Git's ignore list does not prevent cloud syncing.
 
-Only the latest release on the `main` branch receives fixes.
+## What an enabled service can receive
 
-## How Conclave protects you
+| Action | Data sent |
+| --- | --- |
+| Ask for an answer | The selected provider receives the request, relevant context and supported attachment data. A review can send answers from other providers to the writer or auditor. |
+| Search | The model's provider or selected search engines receive queries. A follow-up can include part of a previous question. Shared results can go to multiple providers. |
+| Enable Jev or Cerebras | Optional services can receive questions, context, file names or excerpts from answers as needed for checks and drafts. |
+| Use voice | Dictation sends recorded audio to OpenAI. Paid narration sends answer text. Windows playback is local. |
+| Check models | Providers receive authenticated catalog requests. The check does not send saved chats. |
 
-- **Local only.** The server binds to `127.0.0.1` (`.streamlit/config.toml` and
-  the launcher both enforce it), with Streamlit's XSRF and CORS protection on.
-  Conclave has no login, so it must never be exposed on a network.
-- **Encrypted keys.** API keys are encrypted with Windows DPAPI under your
-  Windows login. Without DPAPI available, Conclave refuses to save keys rather
-  than writing them in readable form.
-- **Nothing leaves except to the companies you enable.** No telemetry; Streamlit
-  usage statistics are off. Questions go only to the AI providers and optional
-  helpers (Tavily, Brave, Cerebras, TypeSafe) you switch on.
-- **No secrets in the repository.** `api_keys.json` and the chat history files
-  are in `.gitignore`. Error messages shown in the app include an error's type,
-  never its text, where that text could contain key material.
+Each provider sets its own retention and billing terms. [Claude Fable 5.2](https://platform.claude.com/docs/en/models/fable-5-2/overview) requires 30-day retention. Leave sensitive information out unless you have confirmed that every selected service is appropriate. Treat retrieved text and model output as untrusted. Open links carefully.
 
-## Things to keep in mind
+## Report a problem
 
-- Anyone who can sign in to your Windows account can use your saved keys and
-  read your chats. Treat the app folder like any other private data.
-- Each AI provider's own data and retention policies apply to what you send.
-- Set spending limits in each provider's billing console; Conclave's cost
-  figures are estimates.
+Use the repository's **Security** tab and **Report a vulnerability** when available. Keep vulnerabilities out of public issues. Provide the affected version, impact and reproduction steps using invented data. Never include keys, chat files or private screenshots. Fixes target the latest code on the main branch.

@@ -1,81 +1,50 @@
-# Keeping Conclave's models current
+# Choose your council
 
-AI companies release, rename and retire models every few weeks, and change
-prices, reasoning options and web-search support along with them. None of that
-reaches Conclave automatically: the model list, prices and settings live in
-`conclave.py` and are updated by hand. This guide explains how.
+[Back to Conclave](README.md) · Version 4.0 · December 2026
 
-## 1. Find out what changed
+Start with **Light**. Move up when the first answer leaves an important assumption untested. Before adding more sources, check whether a better question, the original document or one shared search would settle it for less.
 
-Open **Settings → Check models** and press **Check models now**. For every
-provider you have a key for, Conclave asks that company's own model list (free)
-and reports:
+## Who answers
 
-- **⚠️ not in the company's list** — a model Conclave offers may have been
-  retired or renamed. Calls to it will start failing.
-- **🆕 new** — models of the same family that Conclave doesn't offer yet.
-- **couldn't check** — that company doesn't offer a model list, or the key
-  can't read it. Check its documentation by hand.
+Each row includes the earlier rows. The numbers describe the source switches a preset turns on. Missing keys, web settings and providers assigned to write or review the answer can reduce the independent replies. A review can add separate calls for initial assessments, an audit and a revision.
 
-The check never changes anything. Model lists don't include prices, reasoning
-levels or web-search support, so every update must be confirmed against the
-company's official documentation.
+| Preset | Selected | Added at this level | Try it for |
+| --- | ---: | --- | --- |
+| Fast | 3 | [ChatGPT](https://developers.openai.com/api/docs/models/gpt-6.3-astra), [Claude](https://platform.claude.com/docs/en/models/fable-5-2/overview), [Gemini](https://aistudio.google.com/docs/models/gemini-4-carbon) | A first draft or short comparison |
+| Light | 4 | [DeepSeek V4.1 Flash](https://api-docs.deepseek.com/) | A routine second opinion at modest cost |
+| Balanced | 5 | [MiniMax M4](https://platform.minimax.io/docs/guides/text-generation) | Another reasoning pass on a disputed point |
+| Thorough | 6 | [Kimi K3.1 Pro](https://platform.kimi.ai/docs/pricing/chat) | A document comparison with an audit |
+| Deep | 7 | [Qwen4 Max](https://www.alibabacloud.com/help/en/model-studio/qwen4-max) | A difficult decision where extra time and cost are justified |
 
-## 2. Confirm on the official pages
+Presets also adjust model versions and effort. Fast and Light favor smaller or lower-effort options. The highest settings include GPT‑6.3 Astra, Claude Fable 5.2 and Gemini 4 Carbon. Check the exact switch settings on **Council** before sending. Fable 5.2 requires 30-day retention.
 
-Always use the company's own documentation, never third-party listings. For
-each change, confirm the exact model ID, input/output price per million tokens
-(and any long-prompt or faster-processing rates), the reasoning/thinking
-options it accepts, whether web search works on the API path Conclave uses, and
-which inputs it reads (images, PDFs).
+## When to swap a source
 
-| Provider | Documentation |
-|---|---|
-| OpenAI (ChatGPT) | developers.openai.com — models, pricing, deprecations |
-| Anthropic (Claude) | platform.claude.com/docs — models overview, pricing, deprecations |
-| Google (Gemini) | ai.google.dev/gemini-api/docs — models, pricing, changelog |
-| xAI (Grok) | docs.x.ai — models, release notes |
-| Meta (Muse) | dev.meta.ai/docs — models, pricing |
-| DeepSeek | api-docs.deepseek.com — pricing, updates |
-| Moonshot (Kimi) | platform.kimi.ai/docs — pricing, changelog |
-| Alibaba (Qwen) | alibabacloud.com/help/en/model-studio — models, pricing |
-| Xiaomi (MiMo) | mimo.mi.com — docs, pricing |
-| Z.ai (GLM) | docs.z.ai — pricing, release notes |
-| MiniMax | platform.minimax.io/docs — models, pricing |
-| Mistral | docs.mistral.ai — models, pricing, changelog |
-| NVIDIA (Nemotron) | build.nvidia.com and docs.api.nvidia.com |
+Open a source card in **Council**. Switch one provider off and a different one on to keep the comparison small. These seven alternatives stay outside every automatic roster. Choose them when you have a reason to test one.
 
-## 3. Edit `conclave.py`
+| Manual choice | When it might earn the extra call |
+| --- | --- |
+| [Tencent Hy4](https://www.tencentcloud.com/document/product/1300/78941) | Compare another provider on a bilingual question or image. Requires TokenHub International access for Singapore. It answers as a source only and needs shared pages for web questions. |
+| [Grok 4.7](https://docs.x.ai/developers/models/grok-4.7) | Try a different search route when the first sources miss a current event. Check tool charges. |
+| [Meta Muse](https://dev.meta.ai/docs/models) | Test Ember 1.1 for a low-cost draft, Spark 1.3 for general use or Wonder for a preview model. |
+| [GLM‑5.4](https://docs.z.ai/guides/llm/glm-5.4) | Compare against Qwen on a disputed inference. Flash is a lower-cost choice. |
+| [Xiaomi MiMo V2.6](https://mimo.mi.com/docs/en-US/price/pay-as-you-go.md) | Try Flash or Pro with an existing Xiaomi account. Its own search needs the provider's plugin. |
+| [Mistral Large 4](https://docs.mistral.ai/inference/conversations/reasoning) | Compare a different model family using the same supplied text or shared pages. |
+| [NVIDIA Nemotron](https://build.nvidia.com/nvidia/nemotron-3.5-super-vl-120b-a12b/build) | Try 3.5 Super VL on an image. Keep it off for routine general questions. Hosted access and rate limits can change. |
 
-All of these are plain tables near the top half of the file:
+These are starting points. A benchmark score cannot tell you which model will catch a missing term in your contract. For a fair test, keep the prompt, writer, documents and search settings fixed. Swap one source. Did it catch a verified mistake, identify a missing condition or change the recommendation? Compare the extra time and cost in the run report.
 
-| What | Where |
-|---|---|
-| Models offered per provider | `CHATGPT_MODELS`, `CLAUDE_MODELS`, `GEMINI_MODELS`, `MODEL_GROK`, `META_MODELS`, `DEEPSEEK_MODELS`, `KIMI_MODELS`, `QWEN_MODELS`, `MIMO_MODELS`, `GLM_MODELS`, `MINIMAX_MODELS`, `MISTRAL_MODELS`, `NVIDIA_MODELS` |
-| Prices (USD per 1M tokens, input/output) | `PRICES`, plus `LONG_PROMPT_PRICES`, `PRIORITY_PRICES`, `FLEX_PRICES`, `ULTRAFAST_PRICES`, `CACHED_INPUT_PRICES` |
-| Reasoning/effort options | each provider's `*_EFFORT` / `*_THINK` table and the capability sets next to it (for example `CLAUDE_ALWAYS_THINK`, `GEMINI_MINIMAL_MODELS`, `QWEN_WEB_MODELS`) |
-| What each preset uses | `PRESETS` (source models), `SYNTH_PRESETS` (Synthesizer and Adjudicator seats), `PRESET_SOURCES` (who joins at each preset), `DEFAULTS` |
-| Retiring a model | move its label to `_RETIRED_MODEL_LABELS` (old label → replacement label) so saved settings keep working; **keep its `PRICES` row** so old chats still show costs |
-| Model families for Check models | `MODEL_FAMILY_PREFIX` |
+## Search and optional services
 
-**Adding a model:** add it to its provider table and `PRICES`, then decide
-whether any preset should use it. **Replacing a model:** add the new one, point
-the presets at it, then retire the old label as above.
+**Web starts off.** A model's own search goes through that provider. Shared search runs once per selected engine for the turn and distributes a common set of pages to participating sources. The app merges duplicate links. Several answers based on one page still represent one underlying source.
 
-## 4. Run the tests
+- [Tavily](https://docs.tavily.com/documentation/api-credits) starts at Basic, one credit. Advanced uses two. [Brave](https://api-dashboard.search.brave.com/documentation/pricing) provides another index. Both can run if both keys are saved. Select one under **Speed & helpers** to limit cost.
+- [DeepSeek Search](https://api-docs.deepseek.com/guides/search/) is a separate opt-in using the DeepSeek key. It receives up to 128 characters per query even if the DeepSeek model is off. Its published rate is $0.75 per 1,000 successful requests. [DeepSeek's own search](https://api-docs.deepseek.com/guides/web_tools/) is available from Thorough.
+- [Jev 1.14.0](https://docs.typesafe.ai/models) and [Cerebras GPT‑OSS 120B](https://inference-docs.cerebras.ai/models/overview) start off. Jev can suggest effort and review evidence. Shadow records its assessment. Active can set replies aside or skip an audit. Cerebras shows a provisional draft while you wait. The writer never receives that draft.
+- **Read aloud on Windows** uses the local voice for up to 12,000 characters. The paid **Voice** option sends up to 2,400 characters to [OpenAI Realtime](https://developers.openai.com/api/docs/models/gpt-realtime-2.1-mini). Its narration can change wording. Use the written answer for exact figures. Dictation sends recorded audio to OpenAI.
 
-```bash
-.venv\Scripts\python -m unittest discover -s tests -v
-```
+## Check the bill
 
-The settings-consistency tests catch the common mistakes: a preset pointing at
-a model that no longer exists, a model without a price, or a retired label that
-maps to nothing. Some tests pin specific preset choices on purpose — update
-them in the same change when you deliberately change a preset.
+**Council → Compare source costs** shows the standard token price for the same example workload per selected source. It excludes the writer, audit, tools and optional services. The turn cost estimates what ran. Session spend includes more activity, such as paid playback when usage is returned. Provider invoices are authoritative.
 
-## 5. Make one live check
-
-The tests make no paid calls, so they can't prove a provider accepts the new
-model ID. After updating, send one inexpensive question (Fast preset, web search
-off) with that model switched on, and confirm its answer caption shows the new
-model ID.
+Use **Settings → Check models** to compare available IDs with provider catalogs. The check sends no chat content and changes no selections. A listing difference may reflect account or regional access. [Report a discrepancy](https://github.com/btrischetta/conclave/issues) with the model label, app version and region. Leave out keys, prompts and personal files.

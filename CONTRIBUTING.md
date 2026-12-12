@@ -1,11 +1,10 @@
 # Contributing to Conclave
 
-Thanks for your interest. Conclave is a personal project maintained
-occasionally, so small, focused pull requests are the easiest to review.
+Thanks for your interest. Small, focused pull requests with a reproducible example are easiest to review.
 
 ## Getting set up
 
-```bash
+```powershell
 git clone https://github.com/btrischetta/conclave.git
 cd conclave
 python -m venv .venv
@@ -25,7 +24,7 @@ Conclave targets Windows (keys are protected with Windows DPAPI) and Python
   ignored; keep it that way.
 - **Model and price changes need a source.** Link the provider's official
   documentation page in your pull request. See
-  [MODEL_MAINTENANCE.md](MODEL_MAINTENANCE.md).
+  [the council guide](MODEL_MAINTENANCE.md). Include the official model ID, price, access region, tool support and a mocked request. Explain which existing source the change might replace and how you would test its contribution.
 - **Keep the app local-only.** Don't change the `127.0.0.1` binding or weaken
   how keys are stored.
 - **Bump the version.** Update `APP_VERSION` in `conclave.py` and add an entry

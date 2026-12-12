@@ -1,139 +1,50 @@
 # Conclave
 
-**One question. Thirteen AI companies. One answer you can check.**
+**Get a second opinion you can examine.**
 
-Conclave is a local, private desktop app that sends your question to a council
-of independent AI models at the same time — Claude, ChatGPT, Gemini, Grok, Meta
-Muse, DeepSeek, Kimi, Qwen, Xiaomi MiMo, Z.ai GLM, MiniMax, Mistral and NVIDIA
-Nemotron — and turns their answers into one stronger answer.
+Conclave is an independent Windows app for decisions where a missed detail could change your mind. Ask several AI providers the same question, compare what they disagree about and save the answer with a record of how it was reached.
 
-Most AI tools give you one model's single attempt. Conclave starts from the
-opposite idea: **no single model should be the last word on a question that
-matters.**
+[Choose your council](MODEL_MAINTENANCE.md) · [What's new in 4.0](CHANGELOG.md) · [Privacy](SECURITY.md) · [Roadmap](ROADMAP.md)
 
-## How it works
+## Try a decision
 
-1. **The council answers independently.** Each model you switch on answers the
-   same question without seeing the others.
-2. **The Synthesizer weighs them blind.** A model you choose reads every answer
-   shuffled and labeled A, B, C… so it can't favor its own company. It checks
-   each claim against the evidence (not by counting votes), keeps any detail
-   that could change your understanding or decision — even if only one answer
-   had it — and writes one complete answer, with a short note on how it weighed
-   the sources.
-3. **An Adjudicator audits it (optional).** A model from a *different* company
-   checks that answer against the same evidence before you see it. If it finds
-   a real problem, the Synthesizer must fix it, reject it with evidence, qualify
-   it, or flag it as unresolved.
-4. **You can inspect everything.** Every answer shows each model's own answer,
-   the web pages they read, the reasoning companies return, a run timeline, and
-   the cost of every call.
+> Our current supplier charges $900 a month. A new supplier wants $700 a month plus $3,000 to switch. We might close the site in a year. Should we switch? Check the arithmetic, make the strongest case against your recommendation and tell me which contract term to verify.
 
-Follow-up questions go to the Synthesizer alone by default (it remembers the
-whole conversation and costs a fraction of a full run); you can call the full
-council back for any reply.
+The price difference is $200 a month. The switch breaks even after 15 months. At 12 months it still costs $600 more. Now check **Sources**. Did a model assume the site stays open? Did anyone ask about cancellation fees? The most useful answer may be the one that spotted a missing term.
 
-## Features
+1. **Start in Synthesis.** Choose Light on the Council page. Available sources answer separately. A model you select weighs shuffled, lettered responses and writes the recommendation. A provider in an active review seat sits out as a source.
+2. **Inspect the answer.** Open Sources and the run report. Slow replies may arrive after synthesis starts. At Thorough and Deep, a second provider normally checks the answer and can trigger a revision. Read the review to see what changed.
+3. **Save the decision record.** Expand the coverage summary under the answer and download the text file. It includes the available question, answer, participating sources, review status, shared links and estimated cost. Read it before sharing.
+4. **Test a changed assumption.** Ask what happens if the site stays open for 24 months. Synthesis follow-ups normally go to the writer alone. Choose **Full council this reply** for a fresh comparison.
 
-- **13 providers, each with its real settings** — model, reasoning effort,
-  thinking, processing speed and web search, per model.
-- **Presets** — Fast, Light, Balanced, Thorough and Deep tune every model at
-  once, and the council grows with them: 3 models at Fast (ChatGPT, Claude,
-  Gemini), 5 at Light, the default (+ Grok, DeepSeek), 8 at Balanced (+ Meta,
-  Qwen, Mistral), 11 at Thorough (+ Kimi, MiMo, GLM) and all 13 at Deep.
-  These are starting points: switch any model on or off, or change any
-  setting, on the Council page (that makes it Custom).
-- **Web search** — each model's own search (🌐), plus an optional shared search
-  (🔎) through Tavily and/or Brave for models that can't search on their own.
-- **Attachments** — images, PDFs and text files, sent in each provider's native
-  format where supported.
-- **Cost transparency** — a live "cost so far" while a run works, a cost
-  breakdown under every answer, and per-model report cards built from your own
-  runs.
-- **Check models** — one button asks each company's own model list which models
-  Conclave uses have been retired and which new ones exist.
-- **Research workspace (experimental)** — a second workspace where an evaluator
-  compares the council's answers: agreement, conflicts, unique findings,
-  confidence. It works but is less polished than the main Synthesis workspace.
-- **Dictation and read-aloud** (OpenAI speech models), saved chat history with
-  search, pinning and archiving, light/dark themes.
+Use **Research** when you want to compare conflicting claims on every turn. Several models can repeat the same mistake or draw on the same page. Check consequential claims against original evidence.
 
-## Requirements
+## Install on Windows
 
-- **Windows 10 or 11.** API keys are encrypted with Windows' own data protection
-  (DPAPI); on other systems Conclave refuses to save keys rather than store them
-  unprotected.
-- **Python 3.14.**
-- **An API key from at least one provider** — two or more for a real council.
-  Optional: Tavily or Brave (shared web search), Cerebras (a quick live draft
-  while the council works), TypeSafe (Jev, quick decision checks).
+Use Windows 10 or 11, Python 3.14 and Git. Install in a private folder outside cloud sync. The app runs in a browser window on your PC. You supply your own provider API keys and pay those providers directly.
 
-## Install and run
-
-```bash
+```powershell
 git clone https://github.com/btrischetta/conclave.git
 cd conclave
 python -m venv .venv
-.venv\Scripts\python -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\launch_conclave.bat
 ```
 
-Then double-click **`launch_conclave.bat`** (it opens Conclave in a Microsoft
-Edge app window), or run:
+Next time, double-click **launch_conclave.bat**. If the window opens before the server is ready, refresh [the local app](http://127.0.0.1:8501). Close the terminal to stop it.
 
-```bash
-.venv\Scripts\python -m streamlit run conclave.py
-```
+Open **Settings & API Keys**. Start with a writer and at least one other provider for a source. Choose a third for an independent audit. Select providers you have keys for in **Council**. No search service, helper or Tencent account is required. **Check models** compares your pickers with provider catalogs. A listed model can still require special access.
 
-Open **⚙ Conclave → Settings & API Keys** to add your keys. Every key field has
-links to that company's key page and billing page. Models without a saved key
-are skipped automatically.
+**Updating from an earlier Git installation** — Close the app, back up your history from Settings, then run `git pull --ff-only` in the same folder and repeat the install-dependencies command above. If Git reports local changes, preserve them before continuing. Recheck saved model choices and web settings after upgrading.
 
-## What it costs
+## What leaves your computer
 
-Conclave itself is free. You pay each AI company directly for what you use,
-through your own accounts. A question can cost from a few cents (Fast, few
-models, no web search) to a dollar or more (Thorough or Deep with web search
-and adjudication). Every answer shows its estimated cost, and the estimates use
-each company's published prices — they are estimates, not bills.
+Windows protects saved keys under your account. Chat history is readable on disk. Enabled providers can receive the question, relevant prior context and supported attachments. Reviewers receive other models' answers. Search services receive queries. Optional helpers, dictation and cloud speech can send additional data. **Read aloud on Windows** uses a local voice. [Read the data guide](SECURITY.md) before using confidential material.
 
-## Privacy and security
+**Seven providers form the preset lineup.** Seven more, including Tencent and NVIDIA, are available for manual comparisons. Light selects four before key and reviewer checks. Open **Council → Compare source costs** to compare standard rates on the same sample. Each model, search, audit or revision can add charges. Use Light first, look at the turn cost and set limits with your providers. Estimates can omit tool fees and missing usage. A subscription to a chat app may provide no API credit.
 
-- Conclave runs on your computer and listens on `127.0.0.1` only — it is never
-  reachable from your network.
-- Your questions go only to the AI companies (and optional helpers) you switch
-  on. Nothing is sent to the Conclave project; there is no telemetry.
-- API keys are encrypted with your Windows login. Chats are saved in local JSON
-  files next to the app; attachment contents are never saved.
-- Keys and chat history are listed in `.gitignore` and are never part of the
-  project's files.
+## Project
 
-See [SECURITY.md](SECURITY.md) to report a vulnerability.
+Created by [Brian Trischetta](https://github.com/btrischetta). Conclave is independently maintained. Providers supply their own services and have their own terms.
 
-## Keeping models current
-
-AI companies release and retire models constantly, and Conclave's model list,
-prices and settings are maintained by hand. Use **Settings → Check models** to
-see what has changed, then follow [MODEL_MAINTENANCE.md](MODEL_MAINTENANCE.md)
-to update. Corrections are welcome as pull requests.
-
-## Tests
-
-The test suite makes no paid calls and never touches real keys or chats:
-
-```bash
-.venv\Scripts\python -m unittest discover -s tests -v
-```
-
-## Project status
-
-Conclave is a working personal project, maintained occasionally. Some defaults
-are still being tuned, and several workspaces were planned but not built —
-see [ROADMAP.md](ROADMAP.md) for what's settled, what's open, and what was
-planned next. Issues and pull requests are welcome — see
-[CONTRIBUTING.md](CONTRIBUTING.md).
-
-## License and credit
-
-Created by **Brian Trischetta** ([@btrischetta](https://github.com/btrischetta)).
-Released under the [Apache License 2.0](LICENSE). If you build on Conclave,
-please keep the [NOTICE](NOTICE) file and credit the original project.
+[Apache License 2.0](LICENSE) · [Notice](NOTICE) · [Contributing](CONTRIBUTING.md) · [Report a problem](https://github.com/btrischetta/conclave/issues)
